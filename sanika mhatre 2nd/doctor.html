@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CareClinic Doctor Admin Dashboard — Manage and approve patient appointments.">
+    <title>CareClinic — Doctor Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🩺</div>
+            <span>CareClinic</span>
+        </div>
+        <div class="user-info">
+            <div>
+                <div class="user-name" id="doctor-display-name">Doctor</div>
+                <div class="user-role">Admin</div>
+            </div>
+            <button class="btn-logout" id="btn-logout">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main-content">
+        <h1 class="page-title">Doctor Dashboard</h1>
+        <p class="page-subtitle">Manage all patient appointment requests from a single control panel.</p>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <h3 id="stat-pending">0</h3>
+                    <p>Pending Requests</p>
+                </div>
+            </div>
+            <div class="stat-card approved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3 id="stat-approved">0</h3>
+                    <p>Approved</p>
+                </div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-icon">🎉</div>
+                <div class="stat-info">
+                    <h3 id="stat-completed">0</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+            <div class="stat-card rejected">
+                <div class="stat-icon">❌</div>
+                <div class="stat-info">
+                    <h3 id="stat-rejected">0</h3>
+                    <p>Rejected</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Panel -->
+        <div class="doctor-grid">
+            <div class="glass-card">
+                <div class="card-header">
+                    <h2><span>📋</span> Appointment Requests</h2>
+                    <div id="total-count" style="font-size:0.85rem;color:var(--gray-500);font-weight:500;"></div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs" id="doctor-filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="pending">⏳ Pending</button>
+                    <button class="filter-tab" data-filter="approved">✅ Approved</button>
+                    <button class="filter-tab" data-filter="completed">🎉 Completed</button>
+                    <button class="filter-tab" data-filter="rejected">❌ Rejected</button>
+                    <button class="filter-tab" data-filter="cancelled">🚫 Cancelled</button>
+                </div>
+
+                <!-- Appointment Cards -->
+                <div class="appointments-list" id="appointments-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/doctor.js"></script>
+</body>
+
+</html>
