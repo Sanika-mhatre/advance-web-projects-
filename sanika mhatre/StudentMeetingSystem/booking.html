@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Schedule a Meeting | EduSched</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b2bee",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101022",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(25, 25, 51, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mesh-gradient {
+            background-color: #101022;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(43, 43, 238, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(43, 43, 238, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+        }
+
+        /* Loader Overlay Styling to match theme */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(16, 16, 34, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .loader-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(43, 43, 238, 0.3);
+            border-top: 4px solid #2b2bee;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            margin-left: 0.25rem;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen mesh-gradient">
+
+    <!-- Loader Overlay -->
+    <div class="loader-overlay" id="globalLoader">
+        <div class="spinner"></div>
+        <p id="loaderText" style="color: white; font-weight: 500;">Processing...</p>
+    </div>
+
+    <div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+            <!-- Navigation -->
+            <header
+                class="flex items-center justify-between whitespace-nowrap border-b border-white/10 px-6 md:px-20 py-4 glass-card sticky top-0 z-50">
+                <div class="flex items-center gap-3">
+                    <div class="bg-primary/20 p-2 rounded-lg">
+                        <span class="material-symbols-outlined text-primary text-2xl">calendar_month</span>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-white">MeetingPortal</span>
+                </div>
+                <div class="flex flex-1 justify-end gap-8 items-center">
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-slate-300 hover:text-white text-sm font-medium transition-colors"
+                            href="features.html">Dashboard</a>
+                        <a class="text-white text-sm font-bold border-b-2 border-primary pb-1"
+                            href="booking.html">Schedule</a>
+                        <a class="text-slate-300 hover:text-white text-sm font-medium transition-colors"
+                            href="my-bookings.html">My Bookings</a>
+                    </nav>
+                    <div class="flex items-center gap-4 border-l border-white/10 pl-8">
+                        <button onclick="logout()"
+                            class="flex min-w-[84px] cursor-pointer items-center justify-center rounded-xl h-10 px-5 bg-red-500/10 hover:bg-red-500/20 text-red-500 text-sm font-bold transition-all border border-red-500/20">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 flex flex-col items-center justify-center px-4 py-12">
+                <div class="max-w-[800px] w-full">
+                    <!-- Form Container -->
+                    <div
+                        class="glass-card rounded-xl p-8 md:p-12 shadow-2xl border border-white/10 relative overflow-hidden">
+                        <!-- Decorative glow -->
+                        <div class="absolute -top-24 -right-24 size-48 bg-primary/20 blur-[80px] rounded-full"></div>
+                        <div class="absolute -bottom-24 -left-24 size-48 bg-purple-500/10 blur-[80px] rounded-full">
+                        </div>
+
+                        <div class="relative z-10">
+                            <div class="mb-10 text-center md:text-left">
+                                <h1 class="text-slate-100 text-4xl font-black leading-tight tracking-tight mb-2">Book a
+                                    Session</h1>
+                                <p class="text-slate-400 text-lg font-normal">Fill in the details below to schedule your
+                                    next academic consultation.</p>
+                            </div>
+
+                            <form id="bookingForm" class="space-y-6">
+                                <!-- Row 1: Student Name -->
+                                <div class="grid grid-cols-1 gap-6">
+                                    <div class="relative group">
+                                        <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                            for="studentName">Student Full Name</label>
+                                        <div
+                                            class="flex items-center bg-white/5 border border-white/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 rounded-xl transition-all">
+                                            <span class="material-symbols-outlined ml-4 text-slate-500">person</span>
+                                            <input id="studentName"
+                                                class="w-full bg-transparent border-none text-slate-100 px-4 py-4 focus:ring-0 placeholder:text-slate-600"
+                                                placeholder="Alex Thompson" type="text" required />
+                                            <span
+                                                class="material-symbols-outlined mr-4 text-emerald-500 hidden">check_circle</span>
+                                        </div>
+                                        <div class="error-msg" id="nameError"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: Class & Roll Number -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="relative group">
+                                        <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                            for="className">Grade / Class</label>
+                                        <div
+                                            class="flex items-center bg-white/5 border border-white/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 rounded-xl transition-all">
+                                            <span class="material-symbols-outlined ml-4 text-slate-500">school</span>
+                                            <input id="className"
+                                                class="w-full bg-transparent border-none text-slate-100 px-4 py-4 focus:ring-0 placeholder:text-slate-600"
+                                                placeholder="e.g. 10th Science" type="text" required />
+                                        </div>
+                                    </div>
+                                    <div class="relative group">
+                                        <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                            for="rollNo">Roll Number</label>
+                                        <div
+                                            class="flex items-center bg-white/5 border border-white/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 rounded-xl transition-all">
+                                            <span
+                                                class="material-symbols-outlined ml-4 text-slate-500">format_list_numbered</span>
+                                            <input id="rollNo"
+                                                class="w-full bg-transparent border-none text-slate-100 px-4 py-4 focus:ring-0 placeholder:text-slate-600"
+                                                placeholder="e.g. 42" type="text" required />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Teacher (Custom Styled Select) -->
+                                <div class="relative group">
+                                    <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                        for="teacherName">Select Teacher</label>
+                                    <select id="teacherName"
+                                        class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all appearance-none text-slate-300"
+                                        required>
+                                        <option value="" disabled selected>Loading mentors...</option>
+                                    </select>
+                                    <div
+                                        class="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
+                                        <span class="material-symbols-outlined text-slate-500">supervisor_account</span>
+                                    </div>
+                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                        <span class="material-symbols-outlined text-slate-500">expand_more</span>
+                                    </div>
+                                </div>
+                                <div class="error-msg" id="teacherError"></div>
+                        </div>
+
+                        <!-- Row 4: Date & Time Picker -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="relative group">
+                                <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                    for="meetingDate">Meeting Date</label>
+                                <div
+                                    class="flex items-center bg-white/5 border border-white/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 rounded-xl transition-all">
+                                    <span class="material-symbols-outlined ml-4 text-slate-500">calendar_today</span>
+                                    <input id="meetingDate"
+                                        class="w-full bg-transparent border-none text-slate-100 px-4 py-4 focus:ring-0 placeholder:text-slate-600 [color-scheme:dark]"
+                                        type="date" required />
+                                </div>
+                            </div>
+                            <div class="relative group">
+                                <label class="block text-slate-300 text-sm font-medium mb-2 ml-1"
+                                    for="meetingTime">Meeting Time</label>
+                                <div
+                                    class="flex items-center bg-white/5 border border-white/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 rounded-xl transition-all">
+                                    <span class="material-symbols-outlined ml-4 text-slate-500">schedule</span>
+                                    <input id="meetingTime"
+                                        class="w-full bg-transparent border-none text-slate-100 px-4 py-4 focus:ring-0 placeholder:text-slate-600 [color-scheme:dark]"
+                                        type="time" required min="09:00" max="16:00" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Summary / Notes -->
+                        <div class="relative group">
+                            <label class="block text-slate-300 text-sm font-medium mb-2 ml-1">Additional Notes
+                                (Optional)</label>
+                            <textarea
+                                class="w-full bg-white/5 border border-white/10 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-slate-100 focus:outline-none transition-all placeholder:text-slate-600 resize-none"
+                                placeholder="Briefly describe the purpose of the meeting..." rows="3"></textarea>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="pt-4">
+                            <button
+                                class="w-full py-5 px-6 rounded-xl bg-gradient-to-r from-primary to-indigo-600 text-white font-bold text-lg shadow-xl shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5 transition-all active:scale-[0.98] flex items-center justify-center gap-3"
+                                type="submit">
+                                <span>Confirm Booking</span>
+                                <span class="material-symbols-outlined">arrow_forward</span>
+                            </button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Footer Info -->
+                <div class="mt-8 flex flex-col md:flex-row items-center justify-between gap-4 px-2">
+                    <div class="flex items-center gap-2 text-slate-500 text-sm">
+                        <span class="material-symbols-outlined text-base">lock</span>
+                        Secure encrypted booking system
+                    </div>
+                    <div class="flex gap-6">
+                        <a class="text-slate-500 hover:text-slate-300 text-sm transition-colors"
+                            href="privacy.html">Privacy Policy</a>
+                        <a class="text-slate-500 hover:text-slate-300 text-sm transition-colors" href="terms.html">Terms
+                            of Service</a>
+                        <a class="text-slate-500 hover:text-slate-300 text-sm transition-colors"
+                            href="support.html">Support</a>
+                    </div>
+                </div>
+        </div>
+        </main>
+    </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/booking.js"></script>
+</body>
+
+</html>
